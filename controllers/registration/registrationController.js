@@ -2,8 +2,22 @@ import mongoose, { sanitizeFilter } from 'mongoose';
 import { company } from '../../models/company.js';
 import { user } from '../../models/user.js';
 import bcrypt, { hash } from "bcryptjs";
+import { validationResult } from 'express-validator';
 
 const companyRegistration = async (req, res) => {
+
+    const result = validationResult(req);
+    if (!result.isEmpty()) {
+        console.error('Validation error', result.array());
+        result.errors.forEach((item) => {
+            if(item.path === 'userData.email.value') {
+                return res.status(400).json({message: "An invalid email address was provided, please review and try again"})
+            } else {
+                return res.status(400).json({message: "Your password should contain: 6 - 10 characters, 1 lowercase letter, 1 uppercase letter, 1 number and 1 symbol"});
+            }
+        })
+        
+    }
 
     let companyData, userData, mappingError;
 
@@ -13,7 +27,7 @@ const companyRegistration = async (req, res) => {
         || Object.keys(req.body.companyData).length === 0
         || Object.keys(req.body.userData).length === 0
 
-    if (bodyExists) return res.status(400).send('Data missing from request');
+    if (bodyExists) return res.status(400).json({message: 'Data missing from request'});
 
     let hashed;
     let password = req.body?.userData?.password?.value 

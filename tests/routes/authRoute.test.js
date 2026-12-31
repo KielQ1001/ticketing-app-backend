@@ -18,7 +18,7 @@ describe('Test auth routes', () => {
             };
             const res = await request.post('/api/auth/login').send(testData);
             expect(res.status).toBe(400);
-            expect(res.body.error).toBeTypeOf('object');
+            expect(res.body.message).toBeDefined();
             expect(res.body.authToken).toBeUndefined()
         })
 

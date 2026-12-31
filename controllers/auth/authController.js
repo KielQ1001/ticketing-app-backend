@@ -8,6 +8,13 @@ import { user } from '../../models/user.js';
 const JWT_SECRET = process.env.JWT_SECRET;
 
 const loginController = async (req, res) => {
+
+    const result = validationResult(req);
+    if (!result.isEmpty()) {
+        console.error('Validation error', result.array());
+        return res.status(400).json({message: "Incorrect details, please try again."});
+    }
+
     try {
         const email = req.body.email;
         
@@ -61,8 +68,8 @@ const passwordReset = async (req, res) => {
 
     const result = validationResult(req);
     if (!result.isEmpty()) {
-        console.error('Validation errors in request', result.array());
-        return res.status(400).json({error: result.array()});
+        console.error('Validation error', result.array());
+        return res.status(400).json({message: "Your password should contain: 6 - 10 characters, 1 lowercase letter, 1 uppercase letter, 1 number and 1 symbol"});
     }
 
     try {
